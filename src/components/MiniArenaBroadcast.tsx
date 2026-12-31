@@ -76,10 +76,10 @@ export function MiniArenaBroadcast({
   const p2Hero = getHeroById(match.p2?.heroId || 'aegis-titan');
 
   const [hud, setHud] = useState({
-    p1Hp: p1Hero.maxHp * 20,
-    p1Max: p1Hero.maxHp * 20,
-    p2Hp: p2Hero.maxHp * 20,
-    p2Max: p2Hero.maxHp * 20,
+    p1Hp: p1Hero.maxHp * 48,
+    p1Max: p1Hero.maxHp * 48,
+    p2Hp: p2Hero.maxHp * 48,
+    p2Max: p2Hero.maxHp * 48,
     winnerText: '' as string,
   });
 
@@ -101,7 +101,7 @@ export function MiniArenaBroadcast({
     ];
 
     const makeF = (side: 'p1' | 'p2', hero: typeof p1Hero): MiniFighter => {
-      const maxHp = hero.maxHp * 20;
+      const maxHp = hero.maxHp * 48;
       return {
         side,
         x: side === 'p1' ? CX - 78 : CX + 78,
@@ -237,7 +237,7 @@ export function MiniArenaBroadcast({
           // Attack with visible weapon swing
           if (f.attackCd <= 0) {
             f.swingTimer = 0.36;
-            f.attackCd = 0.85 + Math.random() * 0.45;
+            f.attackCd = 1.05 + Math.random() * 0.45;
             const crit = Math.random() < 0.28;
             const baseDmg = (f.role === 'Assassin' || f.role === 'Mage' ? 165 : 135) * (crit ? 1.55 : 1);
             if (isRanged) {

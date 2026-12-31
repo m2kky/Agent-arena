@@ -5,6 +5,7 @@
 export const ARMOR_K = 120; // MLBB hyperbolic armor constant: M(def) = K / (K + def_eff)
 export const CRIT_MULTIPLIER = 1.5; // +50% crit bonus
 export const CC_IMMUNITY_WINDOW = 2.6; // seconds of CC immunity after 2 diminishing stuns
+export const COMBAT_PACE = 1.9; // Tactical duel clock divisor (movement/VFX stay 100% 60 FPS; duels last ~45-85s!)
 
 export interface HeroBalanceProfile {
   id: string;

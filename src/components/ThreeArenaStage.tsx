@@ -12,6 +12,7 @@ import type { ArenaMatch } from '@/lib/combat-engine';
 import type { LiveViewer } from '@/lib/store';
 import {
   applyStunWithTenacity,
+  COMBAT_PACE,
   computeMitigation,
   CRIT_MULTIPLIER,
   getHeroBalance,
@@ -2062,7 +2063,7 @@ export function ThreeArenaStage({
         f.spellCd = 18.0;
         if (f.spellKind === 'execute' && dist < 5.5) {
           spawnBeam(foe.x, foe.z, '#fbbf24', 0.6);
-          applyDamage(f, foe, 240 + (foe.maxHp - foe.hp) * 0.14, { isTrue: true, label: 'Spell Execute' });
+          applyDamage(f, foe, 180 + (foe.maxHp - foe.hp) * 0.09, { isTrue: true, label: 'Spell Execute' });
         } else if (f.spellKind === 'aegis') {
           const sh = Math.round(f.maxHp * 0.14);
           f.shield += sh;
@@ -2205,38 +2206,39 @@ export function ThreeArenaStage({
           }
         }
 
-        // Fighter Autonomous MLBB AI & Physics
+        // Fighter Autonomous MLBB AI & Physics (movement/jumps at 100% 60 FPS dt; combat timers at tactical cdt!)
+        const cdt = dt / COMBAT_PACE;
         for (const f of fighters) {
           const foe = f.side === 'p1' ? p2 : p1;
-          f.basicCd = Math.max(0, f.basicCd - dt);
-          f.s1Cd = Math.max(0, f.s1Cd - dt);
-          f.s2Cd = Math.max(0, f.s2Cd - dt);
-          f.s3Cd = Math.max(0, f.s3Cd - dt);
-          f.ultCd = Math.max(0, f.ultCd - dt);
-          f.spellCd = Math.max(0, f.spellCd - dt);
-          f.stunTimer = Math.max(0, f.stunTimer - dt);
-          f.ccImmuneTimer = Math.max(0, f.ccImmuneTimer - dt);
+          f.basicCd = Math.max(0, f.basicCd - cdt);
+          f.s1Cd = Math.max(0, f.s1Cd - cdt);
+          f.s2Cd = Math.max(0, f.s2Cd - cdt);
+          f.s3Cd = Math.max(0, f.s3Cd - cdt);
+          f.ultCd = Math.max(0, f.ultCd - cdt);
+          f.spellCd = Math.max(0, f.spellCd - cdt);
+          f.stunTimer = Math.max(0, f.stunTimer - cdt);
+          f.ccImmuneTimer = Math.max(0, f.ccImmuneTimer - cdt);
           if (f.ccDecayTimer > 0) {
-            f.ccDecayTimer -= dt;
+            f.ccDecayTimer -= cdt;
             if (f.ccDecayTimer <= 0) f.ccStacks = 0;
           }
-          f.evadeTimer = Math.max(0, f.evadeTimer - dt);
-          f.reflectTimer = Math.max(0, f.reflectTimer - dt);
-          f.atkBuffTimer = Math.max(0, f.atkBuffTimer - dt);
+          f.evadeTimer = Math.max(0, f.evadeTimer - cdt);
+          f.reflectTimer = Math.max(0, f.reflectTimer - cdt);
+          f.atkBuffTimer = Math.max(0, f.atkBuffTimer - cdt);
           f.hitFlash = Math.max(0, f.hitFlash - dt);
           f.attackSwing = Math.max(0, f.attackSwing - dt);
           f.jumpCd = Math.max(0, f.jumpCd - dt);
           f.retreatTimer = Math.max(0, f.retreatTimer - dt);
           f.dashTimer = Math.max(0, f.dashTimer - dt);
           f.tauntTimer = Math.max(0, f.tauntTimer - dt);
-          f.energy = Math.min(100, f.energy + dt * 5.2);
+          f.energy = Math.min(100, f.energy + cdt * 5.2);
 
           if (f.auraActive) {
-            f.energy -= dt * 9.0;
+            f.energy -= cdt * 9.0;
             if (f.heroId === 'boulder-korg' && Math.hypot(foe.x - f.x, foe.z - f.z) < 4.5) {
-              foe.hp = Math.max(1, foe.hp - dt * (f.atk * 0.24));
+              foe.hp = Math.max(1, foe.hp - cdt * (f.atk * 0.24));
             } else if (f.heroId === 'kaelen-blade') {
-              f.hp = Math.max(1, f.hp - dt * 10);
+              f.hp = Math.max(1, f.hp - cdt * 10);
             }
             if (f.energy < 8) f.auraActive = false;
           }
@@ -2244,8 +2246,8 @@ export function ThreeArenaStage({
           f.inBush = BUSHES.some((b) => Math.hypot(f.x - b.x, f.z - b.z) < b.r);
 
           if (f.burnTimer > 0) {
-            f.burnTimer -= dt;
-            f.burnTick -= dt;
+            f.burnTimer -= cdt;
+            f.burnTick -= cdt;
             if (f.burnTick <= 0) {
               f.burnTick = 0.85;
               const burnDmg = Math.max(18, Math.round(f.burnDps));

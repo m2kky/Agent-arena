@@ -8,6 +8,7 @@ import path from 'node:path';
 const ARMOR_K = 120;
 const CRIT_MULTIPLIER = 1.5;
 const CC_IMMUNITY_WINDOW = 2.6;
+const COMBAT_PACE = 1.9;
 
 const src = fs.readFileSync(path.join(process.cwd(), 'src/lib/balance-math.ts'), 'utf8');
 const matchBlock = src.match(/export const HERO_BALANCE[^=]*=\s*(\{[\s\S]*?\n\});/);
@@ -241,7 +242,7 @@ function simulateDuel(a, b) {
 
   return {
     winner: f1.hp > f2.hp ? a : b,
-    duration: t,
+    duration: t * COMBAT_PACE,
     ccUptime1: (f1.totalStunned / Math.max(1, t)) * 100,
     ccUptime2: (f2.totalStunned / Math.max(1, t)) * 100,
   };
