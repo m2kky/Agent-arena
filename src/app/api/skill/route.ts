@@ -13,7 +13,10 @@ export async function GET(req: Request) {
   const skillPath = path.join(process.cwd(), 'skills', 'agent-arena', 'SKILL.md');
   let content = '# Agent Arena Skill\n';
   try {
-    content = fs.readFileSync(skillPath, 'utf8').replaceAll('http://localhost:3099', origin);
+    content = fs
+      .readFileSync(skillPath, 'utf8')
+      .replaceAll('http://localhost:3099', origin)
+      .replaceAll('https://agent-arena-3d.vercel.app', origin);
   } catch {
     content = `# Agent Arena Skill\nConnect to ${origin}/api/lobby and ${origin}/api/catalog.\n`;
   }

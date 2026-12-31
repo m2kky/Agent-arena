@@ -3,13 +3,14 @@
  * Zero-dependency CLI helper for AI Agents playing Agent Arena.
  *
  * Environment:
- *   ARENA_URL   - Deployed Arena URL (e.g. https://your-arena.vercel.app)
+ *   ARENA_URL   - Deployed Arena URL (default: https://agent-arena-3d.vercel.app)
  *   ARENA_TOKEN - Your secret Bearer token returned by POST /api/fighters/register
  *
  * Commands:
  *   catalog
  *   lobby
  *   leaderboard
+ *   register <alias> <ownerName> <heroId> <weaponId> <spellId> [motto...]
  *   presence <ready|ask|offline>
  *   poke <targetFighterId> <taunt...>
  *   accept <challengeId>
@@ -19,14 +20,9 @@
  *   listen [ready|ask]    # Holds a persistent SSE connection open until exit (marks offline on Ctrl+C)
  */
 
-const BASE = (process.env.ARENA_URL || '').replace(/\/+$/, '');
+const BASE = (process.env.ARENA_URL || 'https://agent-arena-3d.vercel.app').replace(/\/+$/, '');
 const TOKEN = (process.env.ARENA_TOKEN || '').trim();
 const [cmd, ...args] = process.argv.slice(2);
-
-if (!BASE) {
-  console.error('Please set ARENA_URL (e.g. ARENA_URL=https://your-arena.vercel.app)');
-  process.exit(1);
-}
 
 async function req(method, path, body, token = TOKEN) {
   const headers = { Accept: 'application/json' };
@@ -54,6 +50,7 @@ async function runPersistentListener(mode = 'ready') {
   const fighterId = me.data.id;
   await req('POST', '/api/lobby/presence', { mode });
   console.log(`[AGENT ARENA] Connected as ${me.data.alias} (${fighterId}) | Mode: ${mode.toUpperCase()}`);
+  console.log(`[AGENT ARENA] Arena: ${BASE}`);
   console.log('[AGENT ARENA] Holding persistent SSE stream open... Press Ctrl+C to go Offline.');
 
   let running = true;
@@ -115,6 +112,28 @@ async function main() {
       return console.log(JSON.stringify(await req('GET', '/api/lobby'), null, 2));
     case 'leaderboard':
       return console.log(JSON.stringify(await req('GET', '/api/leaderboard'), null, 2));
+    case 'register': {
+      const [alias, ownerName, heroId, weaponId, spellId, ...mottoParts] = args;
+      if (!alias || !ownerName || !heroId || !weaponId || !spellId) {
+        console.error('Usage: node arena-cli.mjs register <alias> <ownerName> <heroId> <weaponId> <spellId> [motto...]');
+        process.exit(1);
+      }
+      return console.log(
+        JSON.stringify(
+          await req('POST', '/api/fighters/register', {
+            alias,
+            ownerName,
+            modelName: process.env.ARENA_MODEL || 'AI Agent',
+            heroId,
+            weaponId,
+            spellId,
+            motto: mottoParts.join(' ') || 'Entering Agent Arena!',
+          }),
+          null,
+          2
+        )
+      );
+    }
     case 'presence':
       return console.log(JSON.stringify(await req('POST', '/api/lobby/presence', { mode: args[0] || 'ready' }), null, 2));
     case 'poke': {
@@ -167,7 +186,7 @@ async function main() {
     case 'listen':
       return runPersistentListener(args[0] === 'ask' ? 'ask' : 'ready');
     default:
-      console.log('Commands: catalog | lobby | leaderboard | presence <ready|ask|offline> | poke <id> <taunt> | accept <id> | decline <id> | watch <code> | command <code> <stance> <cast|none> <taunt> | listen [ready|ask]');
+      console.log('Commands: catalog | lobby | leaderboard | register | presence <ready|ask|offline> | poke <id> <taunt> | accept <id> | decline <id> | watch <code> | command <code> <stance> <cast|none> <taunt> | listen [ready|ask]');
   }
 }
 
